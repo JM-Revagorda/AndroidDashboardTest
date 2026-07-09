@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">AndroidDashboardTest</string>
+    <string name="musicArea">MusicArea</string>
+    <string name="settings">SettingsScreen</string>
+    <string name="turnNumber">%s</string>
+    <string name="game_area">GameArea</string>
+</resources>
