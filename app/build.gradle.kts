@@ -1,3 +1,5 @@
+import org.gradle.kotlin.dsl.implementation
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -33,6 +35,19 @@ android {
     buildFeatures {
         compose = true
     }
+    externalNativeBuild {
+        cmake{
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
+
+//    sourceSets{
+//        getByName("main"){
+//            jniLibs.srcDirs("libs")
+//        }
+//    }
+    ndkVersion = "30.0.16248370"
 }
 
 dependencies {
@@ -44,10 +59,14 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.foundation.layout)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.material3)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.navigation.testing)
+    implementation("com.chargemap.compose:numberpicker:1.0.3")
+    implementation("androidx.datastore:datastore-preferences:1.1.1")
+    implementation(files("libs/fmod.jar"))
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

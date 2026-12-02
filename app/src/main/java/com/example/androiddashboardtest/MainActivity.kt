@@ -1,59 +1,76 @@
 package com.example.androiddashboardtest
 
-import android.os.Build
 import android.os.Bundle
-import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
+import androidx.activity.viewModels
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
+import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.androiddashboardtest.miscellaneous.DynamicMusic
-import com.example.androiddashboardtest.miscellaneous.MusicManager
-import com.example.androiddashboardtest.miscellaneous.initializeMusic
-import com.example.androiddashboardtest.miscellaneous.musicLoopList
-import com.example.androiddashboardtest.screens.PrototypeGameArea
-import com.example.androiddashboardtest.screens.PrototypeGameAreaV14
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import com.example.androiddashboardtest.miscellaneous.FMODViewModel
+//import com.example.androiddashboardtest.dataStores.SettingsRepository
+import com.example.androiddashboardtest.miscellaneous.PlayerObject
+//import com.example.androiddashboardtest.miscellaneous.initializeMusic
+//import com.example.androiddashboardtest.miscellaneous.musicLoopList
+import com.example.androiddashboardtest.miscellaneous.dynamicMusicList
+import com.example.androiddashboardtest.miscellaneous.initDynamicMusicList
 import com.example.androiddashboardtest.ui.theme.AndroidDashboardTestTheme
+import org.fmod.FMOD
 
+@ExperimentalMaterial3Api
 class MainActivity : ComponentActivity() {
-
-    //Initializes Music
     init{
-        initializeMusic()
+//        initializeMusic()
+//        initDynamicMusicList()
     }
 
-    //Sets Music Clip
-    val playerMusic = DynamicMusic(1, "Cloud Lacus",
-        lateLoopClip = musicLoopList[0],
-        finalLoopClip = musicLoopList[1])
-    private val musicManager by lazy { MusicManager(this, playerMusic) }
+    //Initial default music object
+    private val playerObject by lazy {
+        PlayerObject(
+            turnLimit = 10,
+            timeLimit = 30,
+            context = this
+            //playerMusic = dynamicMusicList[0]
+        )
+    }
+    private val fmodViewModel: FMODViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        val windowInsetsController = WindowCompat.getInsetsController(window, window.decorView)
+        windowInsetsController.hide(WindowInsetsCompat.Type.navigationBars())
         super.onCreate(savedInstanceState)
+        FMOD.init(this)
         enableEdgeToEdge()
         setContent {
             AndroidDashboardTestTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                        //For android 14 and higher
-                        PrototypeGameAreaV14(musicManager, playerMusic)
-                    }else{
-                        //For android 13 and lower
-                        PrototypeGameArea(musicManager, playerMusic)
-                    }
-                }
+                //playerObject.loadUserLimits(this)
+                MainScreen(playerVar = playerObject,
+                    context = LocalContext.current, fmodViewModel = fmodViewModel
+                    //repository = playerSettings
+                )
             }
         }
     }
 
     override fun onDestroy(){
         super.onDestroy()
-        musicManager.stopMusic()
+        dynamicMusicList.clear()
+        //musicLoopList.clear()
+        fmodViewModel.stopMusic()
+        FMOD.close()
+        //playerObject.stopMusicManager()
+    }
+
+    companion object{
+        init{
+            System.loadLibrary("fmod")
+            System.loadLibrary("fmod-studio")
+        }
     }
 }
 
@@ -61,6 +78,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun PrevApp() {
     AndroidDashboardTestTheme {
-        MainScreen()
+        // Since PrevApp is for previewing, we can show a mock version
+        Text(text = "Main Screen Preview")
     }
 }
